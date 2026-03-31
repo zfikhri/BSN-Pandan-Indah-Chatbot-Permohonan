@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BSN — Chatbot Permohonan</title>
+<meta name="description" content="Chatbot permohonan BSN (Bank Simpanan Nasional) — Kad Kredit &amp; Pinjaman Peribadi untuk Sektor Swasta, Penjawat Awam, dan Pemilik Perniagaan.">
+<meta property="og:title" content="BSN — Chatbot Permohonan">
+<meta property="og:description" content="Demo chatbot permohonan Bank Simpanan Nasional cawangan Pandan Indah.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#00285E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:    #00285E;
+  --blue:    #0056B3;
+  --gold:    #C8940D;
+  --gold-lt: #F5C842;
+  --bg:      #EEF2F8;
+  --white:   #FFFFFF;
+  --text:    #1A2332;
+  --muted:   #6B7A90;
+  --border:  #DDE4EF;
+  --green:   #00A878;
+  --red:     #DC2626;
+  --shadow:  0 8px 36px rgba(0,40,94,.14);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+  background-image:
+    radial-gradient(ellipse at 15% 60%, rgba(0,86,179,.09) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 15%, rgba(200,148,13,.08) 0%, transparent 55%);
+}
+
+/* ─── Shell ─── */
+.app {
+  width: 100%; max-width: 430px;
+  height: 90vh; max-height: 800px;
+  background: var(--white);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+/* ─── Header ─── */
+.hdr {
+  background: var(--navy);
+  padding: 14px 18px;
+  display: flex; align-items: center; gap: 12px;
+  flex-shrink: 0; position: relative;
+}
+.hdr::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-lt), var(--gold));
+}
+.hdr-ava {
+  width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Serif Display', serif;
+  font-size: 17px; color: var(--navy); font-weight: 700;
+  box-shadow: 0 0 0 2.5px rgba(245,200,66,.4);
+}
+.hdr-info { flex: 1; }
+.hdr-name { font-size: 14px; font-weight: 700; color: #fff; }
+.hdr-sub  { font-size: 11px; color: rgba(255,255,255,.55); margin-top: 2px; display: flex; align-items: center; gap: 5px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: #4ADE80; box-shadow: 0 0 5px #4ADE80; }
+.hdr-acts { display: flex; gap: 7px; }
+.hdr-ico  {
+  background: rgba(255,255,255,.12); border: none; color: #fff;
+  width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+  font-size: 14px; display: flex; align-items: center; justify-content: center;
+  transition: background .2s; text-decoration: none;
+}
+.hdr-ico:hover { background: rgba(255,255,255,.22); }
+
+/* ─── Progress ─── */
+.pbar { height: 3px; background: var(--border); flex-shrink: 0; }
+.pbar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--gold-lt)); transition: width .6s ease; border-radius: 2px; }
+
+/* ─── Chat ─── */
+.chat {
+  flex: 1; overflow-y: auto; padding: 18px 14px 12px;
+  display: flex; flex-direction: column; gap: 10px;
+  scroll-behavior: smooth;
+}
+.chat::-webkit-scrollbar { width: 4px; }
+.chat::-webkit-scrollbar-thumb { background: #C9D4E4; border-radius: 4px; }
+
+/* ─── Messages ─── */
+.row { display: flex; align-items: flex-end; gap: 7px; animation: pop .3s cubic-bezier(.34,1.56,.64,1) both; }
+.row.bot { justify-content: flex-start; }
+.row.usr { justify-content: flex-end; }
+@keyframes pop {
+  from { opacity:0; transform: translateY(8px) scale(.96); }
+  to   { opacity:1; transform: none; }
+}
+
+.b-ava {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; color: var(--navy);
+}
+.bubble {
+  max-width: 80%; padding: 10px 14px;
+  font-size: 13.5px; line-height: 1.65; border-radius: 18px;
+}
+.row.bot .bubble {
+  background: var(--white); color: var(--text);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 1px 6px rgba(0,0,0,.06);
+}
+.row.usr .bubble {
+  background: var(--blue); color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.bubble b  { font-weight: 700; }
+.bubble small { font-size: 11px; color: var(--muted); display: block; margin-top: 4px; }
+.row.usr .bubble small { color: rgba(255,255,255,.65); }
+
+/* ─── Quick Reply Buttons ─── */
+.qr-wrap {
+  padding-left: 35px;
+  display: flex; flex-wrap: wrap; gap: 7px;
+  animation: pop .3s .06s cubic-bezier(.34,1.56,.64,1) both;
+}
+.qr-wrap.col { flex-direction: column; align-items: flex-start; }
+
+.qr {
+  background: var(--white);
+  border: 1.5px solid var(--blue);
+  color: var(--blue);
+  border-radius: 22px; padding: 8px 16px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  display: flex; align-items: center; gap: 6px;
+  transition: all .18s; white-space: nowrap;
+}
+.qr:hover  { background: var(--blue); color: #fff; transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,86,179,.22); }
+.qr:disabled { opacity: .42; cursor: default; transform: none !important; box-shadow: none !important; }
+.qr.gold   { border-color: var(--gold); color: #7A5000; }
+.qr.gold:hover { background: var(--gold); color: #fff; box-shadow: 0 4px 14px rgba(200,148,13,.28); }
+.qr.green  { border-color: var(--green); color: #006B4E; }
+.qr.green:hover { background: var(--green); color: #fff; box-shadow: 0 4px 14px rgba(0,168,120,.25); }
+.qr.red    { border-color: #E53E3E; color: #C53030; }
+.qr.red:hover   { background: #E53E3E; color: #fff; }
+
+/* ─── Cards ─── */
+.card {
+  width: calc(100% - 35px); margin-left: 35px;
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 16px; padding: 16px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.06);
+  animation: pop .38s cubic-bezier(.34,1.56,.64,1) both;
+}
+.card-title {
+  font-size: 12px; font-weight: 700; color: var(--navy);
+  text-transform: uppercase; letter-spacing: .06em;
+  margin-bottom: 14px; display: flex; align-items: center; gap: 6px;
+}
+
+/* Form Fields */
+.fld { margin-bottom: 11px; }
+.fld label { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+.fld input, .fld select {
+  width: 100%; padding: 9px 12px;
+  border: 1.5px solid var(--border); border-radius: 10px;
+  font-size: 13.5px; font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--text); background: #FAFBFD; outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.fld input:focus, .fld select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,86,179,.1); background: #fff; }
+.fld input::placeholder { color: #B5C0CC; }
+.fld input:disabled, .fld select:disabled { opacity: .6; background: var(--bg); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+/* Card buttons */
+.cbtn {
+  width: 100%; padding: 11px; border: none; border-radius: 11px;
+  font-size: 13.5px; font-weight: 700; cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: transform .14s, box-shadow .14s; margin-top: 6px;
+}
+.cbtn.primary { background: linear-gradient(135deg, var(--blue), var(--navy)); color: #fff; }
+.cbtn.primary:hover { transform: translateY(-2px); box-shadow: 0 5px 18px rgba(0,86,179,.3); }
+.cbtn.outline { background: transparent; border: 1.5px solid var(--border); color: var(--muted); }
+.cbtn.outline:hover { border-color: var(--blue); color: var(--blue); }
+.cbtn:disabled { opacity: .5; cursor: default; transform: none !important; box-shadow: none !important; }
+
+/* ─── Upload Slots ─── */
+.uslot {
+  border: 1.5px dashed var(--border); border-radius: 10px;
+  padding: 11px 12px; margin-bottom: 9px; cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.uslot:hover { border-color: var(--blue); background: rgba(0,86,179,.03); }
+.uslot.done  { border-color: var(--green); border-style: solid; background: rgba(0,168,120,.04); }
+.uslot.opt   { border-color: #C9D4E4; }
+.urow { display: flex; align-items: center; gap: 10px; }
+.u-ico {
+  width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+  background: rgba(0,86,179,.09); display: flex; align-items: center; justify-content: center; font-size: 15px;
+}
+.uslot.done .u-ico { background: rgba(0,168,120,.12); }
+.u-inf { flex: 1; min-width: 0; }
+.u-name { font-size: 12.5px; font-weight: 600; color: var(--text); }
+.u-hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.u-stat { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.u-stat.ok { color: var(--green); font-weight: 600; }
+.ucheck { color: var(--green); font-size: 18px; flex-shrink: 0; display: none; }
+.uinput { display: none; }
+.drive-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10.5px; font-weight: 600; color: #1A73E8;
+  background: rgba(26,115,232,.09); border: none; border-radius: 5px;
+  padding: 3px 8px; cursor: pointer; margin-top: 5px;
+  font-family: 'Plus Jakarta Sans', sans-serif; transition: background .2s;
+}
+.drive-btn:hover { background: rgba(26,115,232,.18); }
+
+/* ─── Doc List in Bubble ─── */
+.dlist { list-style: none; margin: 8px 0 2px; }
+.dlist li {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  align-items: flex-start; font-size: 12.5px;
+  padding: 5px 0; border-bottom: 1px solid var(--border);
+}
+.dlist li:last-child { border-bottom: none; }
+.dlist .di { font-size: 14px; flex-shrink: 0; }
+.dlist .dn { font-weight: 600; flex: 1; }
+.dlist .dh { font-size: 11px; color: var(--muted); width: 100%; padding-left: 20px; }
+
+/* ─── Success ─── */
+.sico {
+  width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 12px;
+  background: linear-gradient(135deg, var(--green), #00D49B);
+  display: flex; align-items: center; justify-content: center; font-size: 26px;
+  box-shadow: 0 0 0 8px rgba(0,168,120,.1);
+}
+.stitle { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--navy); text-align: center; margin-bottom: 6px; }
+.refbox {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+  padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
+  margin: 12px 0;
+}
+.refbox span { font-size: 15px; font-weight: 700; color: var(--navy); }
+.tile {
+  border-radius: 11px; padding: 12px 14px;
+  display: flex; align-items: center; gap: 11px;
+  cursor: pointer; transition: transform .18s, box-shadow .18s;
+  text-decoration: none; margin-bottom: 8px;
+}
+.tile:hover { transform: translateY(-2px); box-shadow: 0 5px 18px rgba(0,0,0,.15); }
+.tile.wa  { background: linear-gradient(135deg, #1EBE60, #25D366); }
+.tile.gd  { background: linear-gradient(135deg, #1A73E8, #0D47A1); }
+.tile-ico { font-size: 22px; }
+.tile-txt { flex: 1; }
+.tile-lbl { font-size: 13px; font-weight: 700; color: #fff; }
+.tile-sub { font-size: 11px; color: rgba(255,255,255,.65); margin-top: 2px; }
+.tile-arr { color: rgba(255,255,255,.6); font-size: 20px; }
+
+/* ─── Typing ─── */
+.typing-row { display: flex; align-items: flex-end; gap: 7px; animation: pop .25s both; }
+.dots { display: flex; gap: 4px; padding: 11px 14px; background: var(--white); border: 1px solid var(--border); border-radius: 18px; border-bottom-left-radius: 4px; box-shadow: 0 1px 6px rgba(0,0,0,.06); }
+.dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: bounce .9s infinite; }
+.dots span:nth-child(2) { animation-delay: .15s; }
+.dots span:nth-child(3) { animation-delay: .3s; }
+@keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Bottom Bar ─── */
+.bar {
+  padding: 10px 14px 14px; border-top: 1px solid var(--border);
+  display: flex; gap: 8px; align-items: center;
+  background: var(--white); flex-shrink: 0;
+}
+.bar input {
+  flex: 1; padding: 9px 14px; border: 1.5px solid var(--border); border-radius: 22px;
+  font-size: 13.5px; font-family: 'Plus Jakarta Sans', sans-serif;
+  outline: none; background: var(--bg); color: var(--text); transition: border-color .2s;
+}
+.bar input:focus { border-color: var(--blue); background: #fff; }
+.bar input::placeholder { color: #B5C0CC; }
+.bar-btn {
+  width: 38px; height: 38px; border-radius: 50%; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 15px;
+  transition: transform .14s, box-shadow .14s; flex-shrink: 0; text-decoration: none;
+}
+.bar-btn.send { background: var(--blue); color: #fff; }
+.bar-btn.send:hover { transform: scale(1.08); box-shadow: 0 4px 12px rgba(0,86,179,.3); }
+.bar-btn.wa   { background: #25D366; color: #fff; }
+.bar-btn.wa:hover { transform: scale(1.08); }
+
+/* ─── Misc ─── */
+.badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px; background: rgba(200,148,13,.12); color: var(--gold); border: 1px solid rgba(200,148,13,.25); margin-left: 4px; }
+.errmsg { font-size: 11.5px; color: var(--red); background: #FEE2E2; border-radius: 8px; padding: 8px 11px; margin-bottom: 9px; }
+
+@media (max-width: 480px) {
+  body { padding: 0; align-items: flex-end; }
+  .app { border-radius: 24px 24px 0 0; height: 96vh; max-height: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="hdr">
+    <div class="hdr-ava">PL</div>
+    <div class="hdr-info">
+      <div class="hdr-name">Pn. Lida — BSN Pandan Indah</div>
+      <div class="hdr-sub"><span class="dot"></span> Chatbot BSN · Aktif sekarang</div>
+    </div>
+    <div class="hdr-acts">
+      <button class="hdr-ico" onclick="hdrStatus()" title="Semak Status">📋</button>
+      <a href="#" id="wa-hdr-link" target="_blank" class="hdr-ico" title="WhatsApp">💬</a>
+    </div>
+  </div>
+
+  <div class="pbar"><div class="pbar-fill" id="pb"></div></div>
+  <div class="chat" id="chat"></div>
+
+  <div class="bar">
+    <input type="text" id="inp" placeholder="Taip soalan atau gunakan butang pilihan…" />
+    <a href="#" id="wa-bar-link" target="_blank" class="bar-btn wa" title="WhatsApp">💬</a>
+    <button class="bar-btn send" onclick="sendText()">➤</button>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+// ── CONFIG — tukar nombor WhatsApp sebelum go-live ──────────────
+const WA_NUMBER = '60XXXXXXXXX'; // TODO: ganti dengan nombor WhatsApp BSN
+// ────────────────────────────────────────────────────────────────
+
+const S = {
+  segment:  null,   // 'private' | 'govt' | 'enterprise'
+  product:  null,   // 'credit-card' | 'personal-loan'
+  formData: {},
+  docs:     {},
+  ref: 'BSN-' + (100000 + Math.floor(Math.random() * 900000))
+};
+
+const DOCS = {
+  // ── PERSONAL LOAN ──────────────────────────────────────────
+  'private-loan': [
+    { id:'ic',      icon:'🪪', name:'IC (Depan & Belakang)',          hint:'Imej jelas kedua-dua muka MyKad' },
+    { id:'payslip', icon:'📋', name:'Payslip 3 Bulan Terkini',        hint:'Status Tetap: 3 bulan | Status Kontrak: 6 bulan' },
+    { id:'epf',     icon:'📑', name:'Penyata KWSP 2025 & 2026',       hint:'Muat turun dari i-Akaun KWSP' },
+    { id:'sijil',   icon:'🎓', name:'Sijil Profesional',              hint:'Hanya untuk permohonan pinjaman profesional', optional: true },
+  ],
+  'govt-loan': [
+    { id:'ic',      icon:'🪪', name:'IC (Depan & Belakang)',          hint:'Imej jelas kedua-dua muka MyKad' },
+    { id:'payslip', icon:'📋', name:'Payslip Terkini',                hint:'Status Tetap: 1 bulan | Status Kontrak: 3 bulan' },
+  ],
+  'enterprise-loan': [
+    { id:'ic',    icon:'🪪', name:'IC (Depan & Belakang)',            hint:'Imej jelas kedua-dua muka MyKad' },
+    { id:'bank',  icon:'🏦', name:'Penyata Bank 6 Bulan',             hint:'Penyata akaun perniagaan terkini' },
+    { id:'ssm',   icon:'📜', name:'Sijil SSM',                       hint:'Sijil pendaftaran perniagaan' },
+    { id:'borang',icon:'📝', name:'Borang BE / EA',                  hint:'Borang cukai pendapatan terbaru' },
+    { id:'cukai', icon:'🧾', name:'Resit Bayaran Cukai 2025 & 2026', hint:'Bukti pembayaran cukai pendapatan' },
+  ],
+
+  // ── CREDIT CARD ─────────────────────────────────────────────
+  // Swasta: payslip 1 bulan sahaja (bukan 3), EPF wajib
+  'cc-private': [
+    { id:'ic',      icon:'🪪', name:'IC (Depan & Belakang)',          hint:'Imej jelas kedua-dua muka MyKad' },
+    { id:'payslip', icon:'📋', name:'Payslip 1 Bulan Terkini',        hint:'Slip gaji terbaru sahaja' },
+    { id:'epf',     icon:'📑', name:'Penyata KWSP 2025 & 2026',       hint:'Muat turun dari i-Akaun KWSP' },
+  ],
+  // Enterprise: bank 6 bulan, borang BE/cukai, resit 2025 SAHAJA (bukan 2025 & 2026), SSM
+  'cc-enterprise': [
+    { id:'ic',    icon:'🪪', name:'IC (Depan & Belakang)',            hint:'Imej jelas kedua-dua muka MyKad' },
+    { id:'bank',  icon:'🏦', name:'Bank Statement 6 Bulan',           hint:'Penyata akaun perniagaan terkini' },
+    { id:'borang',icon:'📝', name:'Borang BE / Cukai Pendapatan',     hint:'Borang cukai pendapatan terbaru' },
+    { id:'cukai', icon:'🧾', name:'Resit Bayaran Cukai 2025',         hint:'Resit bayaran cukai tahun 2025 sahaja' },
+    { id:'ssm',   icon:'📜', name:'Sijil SSM',                       hint:'Sijil pendaftaran perniagaan' },
+  ],
+};
+
+/* ══════════════════════════════════════
+   DOM HELPERS
+══════════════════════════════════════ */
+const chat = document.getElementById('chat');
+const pb   = document.getElementById('pb');
+
+function progress(p) { pb.style.width = p + '%'; }
+function scrollBot()  { setTimeout(() => chat.scrollTop = chat.scrollHeight, 60); }
+function delay(ms)    { return new Promise(r => setTimeout(r, ms)); }
+
+function disableQRs() { document.querySelectorAll('.qr').forEach(b => b.disabled = true); }
+
+function showTyping(ms = 900) {
+  return new Promise(res => {
+    const r = document.createElement('div');
+    r.className = 'typing-row'; r.id = '_typ';
+    r.innerHTML = `<div class="b-ava">PL</div><div class="dots"><span></span><span></span><span></span></div>`;
+    chat.appendChild(r); scrollBot();
+    setTimeout(() => { r.remove(); res(); }, ms);
+  });
+}
+
+/* Bot bubble */
+async function bot(html, d = 0) {
+  if (d) await delay(d);
+  const r = document.createElement('div');
+  r.className = 'row bot';
+  r.innerHTML = `<div class="b-ava">PL</div><div class="bubble">${html}</div>`;
+  chat.appendChild(r); scrollBot();
+}
+
+/* User bubble */
+async function usr(html) {
+  const r = document.createElement('div');
+  r.className = 'row usr';
+  r.innerHTML = `<div class="bubble">${html}</div>`;
+  chat.appendChild(r); scrollBot();
+}
+
+/* Quick reply row */
+function qr(buttons, col = false) {
+  const w = document.createElement('div');
+  w.className = 'qr-wrap' + (col ? ' col' : '');
+  buttons.forEach(b => {
+    const btn = document.createElement('button');
+    btn.className = 'qr' + (b.cls ? ' ' + b.cls : '');
+    btn.innerHTML = (b.icon ? b.icon + ' ' : '') + b.label;
+    btn.onclick = () => { disableQRs(); b.fn(); };
+    w.appendChild(btn);
+  });
+  chat.appendChild(w); scrollBot();
+}
+
+/* Card block */
+let _formCard = null; // track personal form card for back-nav
+
+function addCard(html) {
+  const d = document.createElement('div');
+  d.className = 'card';
+  d.innerHTML = html;
+  chat.appendChild(d); scrollBot();
+  return d;
+}
+
+function scrollToForm() {
+  if (_formCard) {
+    _formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Re-enable form fields if they were locked
+    _formCard.querySelectorAll('input, select').forEach(el => el.disabled = false);
+    _formCard.querySelectorAll('.cbtn').forEach(b => b.disabled = false);
+    // Remove upload card (last card after form)
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(card => { if (card !== _formCard) card.remove(); });
+    // Remove QR wraps after form
+    document.querySelectorAll('.qr-wrap').forEach(w => w.remove());
+  } else {
+    stepForm();
+  }
+}
+
+/* ══════════════════════════════════════
+   FLOW — STEP 1: WELCOME
+══════════════════════════════════════ */
+async function start() {
+  progress(5);
+
+  await bot(`
+    <b>Hello / Apa Khabar? 👋</b><br><br>
+    Saya <b>Pn. Lida</b> dari <b>Bank Simpanan Nasional</b>, cawangan Pandan Indah.<br><br>
+    Terima kasih kerana berminat dengan produk kami. Anda sedang berinteraksi dengan chatbot — di penghujung proses ini, anda boleh semak status permohonan atau bertanya soalan berkaitan produk BSN dengan bantuan AI.<br><br>
+    <small>🔒 Data anda dilindungi di bawah Akta Perlindungan Data Peribadi (PDPA)</small>
+  `);
+
+  await delay(500);
+  await bot('Sila pilih pilihan yang paling menggambarkan diri anda:');
+
+  qr([
+    { icon:'🤖', label:'Chat dengan AI',    cls:'gold',  fn: () => startChat('ai') },
+    { icon:'👤', label:'Bercakap dgn Pegawai', cls:'green', fn: () => startChat('human') },
+  ]);
+}
+
+async function startChat(mode) {
+  if (mode === 'human') {
+    await usr('👤 Bercakap dengan Pegawai');
+    await showTyping(700);
+    await bot('Baik! Saya akan sambungkan anda dengan pegawai kami. Sila klik butang WhatsApp di bawah. 😊');
+    qr([
+      { icon:'📲', label:'Buka WhatsApp', cls:'green', fn: () => window.open('https://wa.me/' + WA_NUMBER, '_blank') },
+      { icon:'🔙', label:'Kembali', fn: () => restart() },
+    ]);
+    return;
+  }
+
+  await usr('🤖 Chat dengan AI');
+  await showTyping(600);
+  await bot('Sempurna! Sila pilih kategori yang berkenaan:');
+  progress(15);
+  await stepSegment();
+}
+
+/* ══════════════════════════════════════
+   STEP 2: SEGMENT (Private / Govt / Enterprise)
+══════════════════════════════════════ */
+async function stepSegment() {
+  qr([
+    { icon:'🏢', label:'Sektor Swasta',      fn: () => pickSegment('private') },
+    { icon:'🏛️', label:'Penjawat Awam',       fn: () => pickSegment('govt') },
+    { icon:'🏪', label:'Pemilik Perniagaan',  cls:'gold', fn: () => pickSegment('enterprise') },
+  ], true);
+}
+
+async function pickSegment(seg) {
+  S.segment = seg;
+  const labels = { private:'🏢 Sektor Swasta', govt:'🏛️ Penjawat Awam', enterprise:'🏪 Pemilik Perniagaan' };
+  await usr(labels[seg]);
+  progress(28);
+  await showTyping(700);
+
+  if (seg === 'govt') {
+    // Govt only has Personal Loan
+    await bot('Untuk <b>Penjawat Awam</b>, produk yang tersedia ialah <b>Pinjaman Peribadi</b>.');
+    await delay(300);
+    await bot('Adakah anda ingin meneruskan permohonan Pinjaman Peribadi?');
+    qr([
+      { icon:'💰', label:'Ya, Pinjaman Peribadi', fn: () => pickProduct('personal-loan') },
+      { icon:'🔙', label:'Kembali',               fn: () => restart() },
+    ]);
+  } else {
+    // Private & Enterprise: Credit Card + Personal Loan
+    const segLabel = seg === 'private' ? 'Pekerja Swasta' : 'Pemilik Perniagaan';
+    await bot(`Untuk <b>${segLabel}</b>, sila pilih jenis produk yang ingin anda mohon:`);
+    qr([
+      { icon:'💳', label:'Kad Kredit',        cls:'gold', fn: () => pickProduct('credit-card') },
+      { icon:'💰', label:'Pinjaman Peribadi',             fn: () => pickProduct('personal-loan') },
+      { icon:'🔙', label:'Kembali',           cls:'red',  fn: () => restart() },
+    ]);
+  }
+}
+
+/* ══════════════════════════════════════
+   STEP 3: PRODUCT (Credit Card / Personal Loan)
+══════════════════════════════════════ */
+async function pickProduct(prod) {
+  S.product = prod;
+  const pLabel = prod === 'credit-card' ? '💳 Kad Kredit' : '💰 Pinjaman Peribadi';
+  await usr(pLabel);
+  progress(40);
+  await showTyping(800);
+
+  // Determine doc key — Credit Card docs differ by segment too
+  let docKey;
+  if (prod === 'credit-card') {
+    docKey = S.segment === 'enterprise' ? 'cc-enterprise' : 'cc-private';
+  } else {
+    docKey = S.segment === 'govt'       ? 'govt-loan'
+           : S.segment === 'enterprise' ? 'enterprise-loan'
+           : 'private-loan';
+  }
+  S.docKey = docKey;
+
+  // Show doc requirements
+  const docs = DOCS[docKey];
+  const docRows = docs.map(d => `
+    <li>
+      <span class="di">${d.icon}</span>
+      <span class="dn">${d.name}${d.optional ? '<span class="badge">Optional</span>' : ''}</span>
+      <span class="dh">${d.hint}</span>
+    </li>`).join('');
+
+  const segLabel = { private:'Pekerja Swasta', govt:'Penjawat Awam', enterprise:'Pemilik Perniagaan' }[S.segment];
+  await bot(`
+    Dokumen diperlukan untuk <b>${prod === 'credit-card' ? 'Kad Kredit' : 'Pinjaman Peribadi'} — ${segLabel}</b>:<br>
+    <ul class="dlist">${docRows}</ul>
+    <small>Sila sediakan dokumen-dokumen ini terlebih dahulu.</small>
+  `);
+
+  await delay(400);
+  await bot('Adakah anda bersedia untuk mengisi maklumat peribadi?');
+  qr([
+    { icon:'✅', label:'Ya, teruskan!',           fn: () => stepForm() },
+    { icon:'🔙', label:'Kembali ke pilihan produk', fn: () => backToProduct() },
+  ]);
+}
+
+async function backToProduct() {
+  await usr('🔙 Kembali');
+  await showTyping(500);
+  if (S.segment === 'govt') {
+    await bot('Adakah anda ingin meneruskan?');
+    qr([{ icon:'💰', label:'Pinjaman Peribadi', fn: () => pickProduct('personal-loan') }, { icon:'🔙', label:'Mula Semula', fn: () => restart() }]);
+  } else {
+    const segLabel = S.segment === 'private' ? 'Sektor Swasta' : 'Pemilik Perniagaan';
+    await bot(`Sila pilih produk untuk <b>${segLabel}</b>:`);
+    qr([
+      { icon:'💳', label:'Kad Kredit',       cls:'gold', fn: () => pickProduct('credit-card') },
+      { icon:'💰', label:'Pinjaman Peribadi',            fn: () => pickProduct('personal-loan') },
+      { icon:'🔙', label:'Kembali',          cls:'red',  fn: () => restart() },
+    ]);
+  }
+}
+
+/* ══════════════════════════════════════
+   STEP 4: PERSONAL DETAIL FORM
+══════════════════════════════════════ */
+async function stepForm() {
+  progress(55);
+  await showTyping(600);
+  await bot('Sila lengkapkan maklumat peribadi anda di bawah. 🔒 Data anda selamat di bawah PDPA.');
+
+  _formCard = addCard(`
+    <div class="card-title">👤 Maklumat Peribadi</div>
+
+    <div class="fld">
+      <label>Nama Penuh (seperti IC) *</label>
+      <input id="f_name" type="text" placeholder="Cth: Ahmad bin Abdullah" />
+    </div>
+    <div class="row2">
+      <div class="fld">
+        <label>No. IC *</label>
+        <input id="f_ic" type="text" placeholder="XXXXXX-XX-XXXX" maxlength="14" oninput="fmtIC(this)" />
+      </div>
+      <div class="fld">
+        <label>No. Telefon *</label>
+        <input id="f_phone" type="tel" placeholder="01X-XXXXXXX" />
+      </div>
+    </div>
+    <div class="fld">
+      <label>Alamat Emel *</label>
+      <input id="f_email" type="email" placeholder="nama@email.com" />
+    </div>
+    <div class="row2">
+      <div class="fld">
+        <label>Pendapatan Bulanan (RM) *</label>
+        <input id="f_income" type="number" placeholder="3000" min="0" />
+      </div>
+      <div class="fld">
+        <label>Status Pekerjaan *</label>
+        <select id="f_status">
+          <option value="">-- Pilih --</option>
+          <option>Tetap</option>
+          <option>Kontrak</option>
+          <option>Sendiri</option>
+        </select>
+      </div>
+    </div>
+    <div class="fld">
+      <label>Alamat Kediaman *</label>
+      <input id="f_address" type="text" placeholder="No, Jalan, Taman, Poskod, Negeri" />
+    </div>
+    <div id="form-err"></div>
+    <button class="cbtn primary" onclick="submitForm()">Seterusnya — Muat Naik Dokumen →</button>
+    <button class="cbtn outline" onclick="backToProduct()">← Kembali</button>
+  `);
+}
+
+function fmtIC(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,12);
+  if (v.length > 8) v = v.slice(0,6)+'-'+v.slice(6,8)+'-'+v.slice(8);
+  else if (v.length > 6) v = v.slice(0,6)+'-'+v.slice(6);
+  el.value = v;
+}
+
+async function submitForm() {
+  const g = id => document.getElementById(id)?.value.trim();
+  const name = g('f_name'), ic = g('f_ic'), phone = g('f_phone'),
+        email = g('f_email'), income = g('f_income'),
+        status = g('f_status'), address = g('f_address');
+
+  const errEl = document.getElementById('form-err');
+  errEl.innerHTML = '';
+  if (!name || !ic || !phone || !email || !income || !status || !address) {
+    errEl.innerHTML = '<div class="errmsg">⚠️ Sila lengkapkan semua ruangan bertanda * sebelum meneruskan.</div>';
+    return;
+  }
+  S.formData = { name, ic, phone, email, income, status, address };
+
+  // Freeze
+  ['f_name','f_ic','f_phone','f_email','f_income','f_status','f_address']
+    .forEach(id => { const el = document.getElementById(id); if(el) el.disabled = true; });
+  document.querySelectorAll('.card .cbtn').forEach(b => b.disabled = true);
+
+  progress(68);
+  await usr(`✅ Maklumat diisi untuk <b>${name}</b>`);
+  await showTyping(900);
+  await bot(`
+    Terima kasih, <b>${name}</b>! Maklumat peribadi anda telah berjaya direkodkan.<br><br>
+    Jika anda bersedia, sila klik <b>"Seterusnya"</b> untuk muat naik dokumen yang diperlukan.<br>
+    <small>🔒 Data anda selamat di bawah PDPA</small>
+  `);
+  qr([
+    { icon:'📂', label:'Muat naik dokumen sekarang',   fn: () => stepUpload() },
+    { icon:'⏳', label:'Hantar dokumen via WhatsApp',  fn: () => sendDocLater() },
+  ]);
+}
+
+/* ══════════════════════════════════════
+   STEP 5: DOCUMENT UPLOAD
+══════════════════════════════════════ */
+async function stepUpload() {
+  progress(80);
+  await showTyping(600);
+  await bot('Sila muat naik dokumen yang diperlukan. Klik pada setiap kotak untuk pilih fail.');
+
+  const docs = DOCS[S.docKey] || [];
+  const slots = docs.map(d => `
+    <div class="uslot${d.optional?' opt':''}" id="slot-${d.id}" onclick="trigUp('${d.id}')">
+      <div class="urow">
+        <div class="u-ico">${d.icon}</div>
+        <div class="u-inf">
+          <div class="u-name">${d.name}${d.optional?'<span class="badge">Optional</span>':''}</div>
+          <div class="u-hint">${d.hint}</div>
+          <div class="u-stat" id="us-${d.id}">Klik untuk muat naik fail</div>
+        </div>
+        <div class="ucheck" id="chk-${d.id}">✓</div>
+      </div>
+      <button class="drive-btn" onclick="event.stopPropagation();saveDrive('${d.id}')">
+        <svg width="11" height="11" viewBox="0 0 87.3 78">
+          <path d="M6.6 66.85l3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3L28 53H0c0 1.55.4 3.1 1.2 4.5L6.6 66.85z" fill="#0066DA"/>
+          <path d="M43.65 25L29.35 1.35C27.95.45 26.3 0 24.6 0L0 53h28L43.65 25z" fill="#00AC47"/>
+          <path d="M73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5H59.3l5.9 11.3 8.35 12.5z" fill="#EA4335"/>
+          <path d="M43.65 25L57.95 1.35C56.55.45 54.9 0 53.2 0H34.1c-1.7 0-3.35.45-4.75 1.35L43.65 25z" fill="#00832D"/>
+          <path d="M59.3 53H28L13.75 76.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.4 4.5-1.2L59.3 53z" fill="#2684FC"/>
+          <path d="M73.4 26.5l-13.2-22.85c-.8-1.4-1.95-2.5-3.3-3.3L43.65 25l15.65 28H87.3c0-1.55-.4-3.1-1.2-4.5L73.4 26.5z" fill="#FFBA00"/>
+        </svg>
+        Simpan ke Google Drive
+      </button>
+      <input type="file" class="uinput" id="fi-${d.id}" accept="image/*,.pdf" onchange="gotFile('${d.id}',this)">
+    </div>`).join('');
+
+  addCard(`
+    <div class="card-title">📂 Muat Naik Dokumen</div>
+    ${slots}
+    <div id="doc-err"></div>
+    <button class="cbtn primary" onclick="submitDocs()">Hantar Permohonan 🚀</button>
+    <button class="cbtn outline" onclick="scrollToForm()">← Kembali ke Borang</button>
+  `);
+}
+
+function trigUp(id) { document.getElementById('fi-'+id)?.click(); }
+
+function gotFile(id, el) {
+  if (!el.files?.[0]) return;
+  S.docs[id] = el.files[0].name;
+  document.getElementById('slot-'+id).classList.add('done');
+  const s = document.getElementById('us-'+id);
+  s.className = 'u-stat ok'; s.textContent = '✓ ' + el.files[0].name;
+  document.getElementById('chk-'+id).style.display = 'block';
+}
+
+function saveDrive(id) {
+  if (!S.docs[id]) { alert('Sila muat naik fail terlebih dahulu.'); return; }
+  const s = document.getElementById('us-'+id);
+  s.className = 'u-stat ok'; s.textContent = '✓ Disimpan ke Google Drive';
+}
+
+async function submitDocs() {
+  const docs = (DOCS[S.docKey] || []).filter(d => !d.optional);
+  const miss  = docs.filter(d => !S.docs[d.id]);
+
+  if (miss.length) {
+    document.getElementById('doc-err').innerHTML =
+      `<div class="errmsg">⚠️ Dokumen wajib belum dimuat naik: ${miss.map(d=>d.name).join(', ')}</div>`;
+    return;
+  }
+  document.querySelectorAll('.card .cbtn, .uslot').forEach(el => el.style.pointerEvents = 'none');
+
+  progress(93);
+  await usr('✅ Semua dokumen telah dimuat naik!');
+  await showTyping(1300);
+  progress(100);
+  await stepSuccess();
+}
+
+async function sendDocLater() {
+  await usr('⏳ Hantar dokumen via WhatsApp');
+  await showTyping(700);
+  await bot(`
+    Tiada masalah! Sila hantar dokumen anda terus ke WhatsApp kami.<br><br>
+    Nombor rujukan sementara: <b>${S.ref}</b><br>
+    <small>Nyatakan nombor ini semasa menghantar dokumen.</small>
+  `);
+  qr([
+    { icon:'📲', label:'Buka WhatsApp', cls:'green', fn: () => window.open(`https://wa.me/${WA_NUMBER}?text=Dokumen+untuk+${S.ref}`, '_blank') },
+    { icon:'📂', label:'Muat naik sekarang',         fn: () => stepUpload() },
+  ]);
+}
+
+/* ══════════════════════════════════════
+   STEP 6: SUCCESS
+══════════════════════════════════════ */
+async function stepSuccess() {
+  const segLabel  = { private:'Pekerja Swasta', govt:'Penjawat Awam', enterprise:'Pemilik Perniagaan' }[S.segment];
+  const prodLabel = S.product === 'credit-card' ? 'Kad Kredit BSN' : 'Pinjaman Peribadi BSN';
+
+  addCard(`
+    <div style="text-align:center; padding: 4px 2px;">
+      <div class="sico">🎉</div>
+      <div class="stitle">Permohonan Berjaya!</div>
+      <div style="font-size:13px; color:var(--muted); line-height:1.6; margin-top:6px;">
+        Terima kasih, <b style="color:var(--text)">${S.formData.name}</b>!<br>
+        Permohonan <b style="color:var(--navy)">${prodLabel}</b> bagi <b style="color:var(--navy)">${segLabel}</b> telah diterima.
+      </div>
+      <div class="refbox">No. Rujukan: <span>${S.ref}</span></div>
+      <div style="font-size:12.5px; color:var(--muted); margin-bottom:14px; line-height:1.6;">
+        Pasukan BSN akan menghubungi anda dalam masa <b>1–3 hari bekerja</b>.<br>
+        Simpan nombor rujukan anda untuk semakan.
+      </div>
+      <div class="tile gd" id="drive-tile" style="cursor:default; margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:11px;width:100%;">
+          <div class="tile-ico" id="drive-ico">📁</div>
+          <div class="tile-txt">
+            <div class="tile-lbl" id="drive-lbl">Menyimpan ke Google Drive…</div>
+            <div class="tile-sub" id="drive-sub">PDF ringkasan permohonan anda</div>
+          </div>
+          <div id="drive-spin" style="width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;"></div>
+        </div>
+      </div>
+      <a class="tile wa" href="javascript:void(0)" onclick="window.open('https://wa.me/'+WA_NUMBER+'?text=Status+Permohonan+${S.ref}','_blank')" target="_blank">
+        <div class="tile-ico">📲</div>
+        <div class="tile-txt">
+          <div class="tile-lbl">Semak Status Via WhatsApp</div>
+          <div class="tile-sub">Rujukan: ${S.ref}</div>
+        </div>
+        <div class="tile-arr">›</div>
+      </a>
+    </div>
+  `);
+
+  // Auto-save to Google Drive after 2s
+  setTimeout(() => {
+    const spin = document.getElementById('drive-spin');
+    const ico  = document.getElementById('drive-ico');
+    const lbl  = document.getElementById('drive-lbl');
+    const sub  = document.getElementById('drive-sub');
+    if (!spin) return;
+    spin.style.display = 'none';
+    ico.textContent = '✅';
+    lbl.textContent = 'Disimpan ke Google Drive';
+    sub.textContent = 'Ringkasan permohonan berjaya disimpan';
+  }, 2000);
+
+  await delay(500);
+  await bot('Terima kasih kerana membuat permohonan dengan BSN! 🙏 Ada soalan lain?');
+  qr([
+    { icon:'❓', label:'Soal Jawab Produk BSN',   fn: () => goQA() },
+    { icon:'📋', label:'Buat Permohonan Baharu',   fn: () => restart() },
+    { icon:'📲', label:'Hubungi Pegawai', cls:'green', fn: () => window.open('https://wa.me/' + WA_NUMBER,'_blank') },
+  ]);
+}
+
+
+
+/* ══════════════════════════════════════
+   Q&A / EXTRAS
+══════════════════════════════════════ */
+async function goQA() {
+  await usr('❓ Soal Jawab Produk BSN');
+  await showTyping(600);
+  await bot('Apa yang anda ingin tahu tentang produk BSN?');
+  qr([
+    { icon:'💰', label:'Kadar faedah pinjaman', fn: () => ansQA('faedah') },
+    { icon:'💳', label:'Had kredit kad kredit',  fn: () => ansQA('had') },
+    { icon:'⏱️', label:'Tempoh kelulusan',        fn: () => ansQA('tempoh') },
+    { icon:'📋', label:'Kelayakan asas',          fn: () => ansQA('kelayakan') },
+    { icon:'🔙', label:'Kembali',                fn: () => postSuccess() },
+  ], true);
+}
+
+async function ansQA(t) {
+  const Q = {
+    faedah:    ['💰 Kadar faedah pinjaman', 'Kadar faedah pinjaman peribadi BSN bermula dari <b>4.99% setahun</b>, bergantung pada profil kredit dan kelayakan anda.'],
+    had:       ['💳 Had kredit kad kredit', 'Had kredit Kad Kredit BSN bermula dari <b>RM3,000</b> hingga <b>RM150,000</b>, bergantung pada pendapatan dan rekod kredit anda.'],
+    tempoh:    ['⏱️ Tempoh kelulusan', 'Kelulusan biasanya mengambil masa <b>3–5 hari bekerja</b> selepas semua dokumen lengkap diterima.'],
+    kelayakan: ['📋 Kelayakan asas', 'Syarat asas: warganegara Malaysia, berumur 18–60 tahun, pendapatan minimum <b>RM1,500/bulan</b>, dan tiada rekod CCRIS/CTOS yang negatif.'],
+  };
+  await usr(Q[t][0]);
+  await showTyping(600);
+  await bot(Q[t][1] + '<br><small>Untuk maklumat lanjut, hubungi cawangan kami.</small>');
+  qr([
+    { icon:'❓', label:'Soalan lain',    fn: () => goQA() },
+    { icon:'📲', label:'Hubungi Pegawai', cls:'green', fn: () => window.open('https://wa.me/' + WA_NUMBER,'_blank') },
+  ]);
+}
+
+async function postSuccess() {
+  await usr('🔙 Kembali');
+  await showTyping(400);
+  await bot('Ada lagi yang boleh saya bantu?');
+  qr([
+    { icon:'📋', label:'Buat Permohonan Baharu', fn: () => restart() },
+    { icon:'📲', label:'Hubungi Pegawai', cls:'green', fn: () => window.open('https://wa.me/' + WA_NUMBER,'_blank') },
+  ]);
+}
+
+async function hdrStatus() {
+  disableQRs();
+  await usr('📋 Semak Status Permohonan');
+  await showTyping(700);
+  if (S.formData.name) {
+    await bot(`
+      Status permohonan semasa:<br><br>
+      <b>Nama:</b> ${S.formData.name}<br>
+      <b>No. Rujukan:</b> ${S.ref}<br>
+      <b>Produk:</b> ${S.product === 'credit-card' ? 'Kad Kredit' : 'Pinjaman Peribadi'}<br>
+      <b>Status:</b> ⏳ Sedang diproses<br><br>
+      <small>Untuk update terkini, hubungi kami via WhatsApp.</small>
+    `);
+  } else {
+    await bot('Tiada permohonan aktif dalam sesi ini. Sila mulakan permohonan baharu.');
+  }
+  qr([
+    { icon:'📲', label:'WhatsApp Untuk Status', cls:'green', fn: () => window.open(`https://wa.me/${WA_NUMBER}?text=Status+${S.ref}`, '_blank') },
+    { icon:'🏠', label:'Menu Utama', fn: () => restart() },
+  ]);
+}
+
+/* ── Free text fallback ── */
+async function sendText() {
+  const inp = document.getElementById('inp');
+  const val = inp.value.trim(); if (!val) return;
+  inp.value = '';
+  await usr(val);
+  await showTyping(700);
+  const lc = val.toLowerCase();
+  if (lc.includes('status') || lc.includes('semak'))
+    await bot(`No. rujukan anda: <b>${S.ref}</b>. Untuk semakan terkini, hubungi kami di WhatsApp.`);
+  else if (lc.includes('faedah') || lc.includes('interest'))
+    await bot('Kadar faedah pinjaman bermula dari <b>4.99% setahun</b>. Hubungi cawangan untuk butiran.');
+  else if (lc.includes('terima kasih') || lc.includes('thanks'))
+    await bot('Sama-sama! BSN sentiasa bersedia membantu. 😊');
+  else
+    await bot('Terima kasih! Untuk bantuan lanjut, gunakan butang WhatsApp atau hubungi cawangan kami. 😊');
+}
+
+async function restart() {
+  chat.innerHTML = '';
+  _formCard = null;
+  Object.assign(S, { segment:null, product:null, docKey:null, formData:{}, docs:{} });
+  S.ref = 'BSN-' + (100000 + Math.floor(Math.random() * 900000));
+  progress(0);
+  await start();
+}
+
+document.getElementById('inp').addEventListener('keydown', e => { if(e.key==='Enter') sendText(); });
+
+/* INIT */
+
+// Set WA links in static HTML
+document.getElementById('wa-hdr-link').href = 'https://wa.me/' + WA_NUMBER;
+document.getElementById('wa-bar-link').href = 'https://wa.me/' + WA_NUMBER;
+start();
+</script>
+</body>
+</html>
